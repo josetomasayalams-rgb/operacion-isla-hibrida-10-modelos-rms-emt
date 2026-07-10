@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Laboratorio didáctico para seleccionar estudios RMS, EMT, small-signal e impedance scan según el fenómeno de una microrred GFM/GFL.">
+  <title>Modelos RMS/EMT · Academia de operación en isla</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="wave3.css">
+</head>
+<body>
+  <main class="site-shell">
+    <header class="site-header"><div><p class="eyebrow">Módulo 10 · Modelos y estudios</p><h1>Un modelo puede ser correcto y aun así no servir</h1><p class="lede">La pregunta no es “¿RMS o EMT?”. Es qué fenómeno ocurre, en qué escala de tiempo, qué control participa y contra qué medición se validará el resultado.</p></div><div class="header-meta"><strong>Selector de fidelidad <span class="evidence-tag">E</span></strong>El estudio real exige<br>modelo OEM <span class="evidence-tag">P</span></div></header>
+
+    <section class="control-panel" aria-labelledby="model-controls"><div class="lab-heading"><div><p class="module-kicker">Decisión de estudio</p><h2 id="model-controls">Elige el fenómeno que quieres defender</h2></div></div><div class="control-row">
+      <div class="field"><label for="model-phenomenon">Fenómeno</label><select id="model-phenomenon"><option value="current-limiter">Current limiter durante falla</option><option value="phase-jump">Phase jump / cambio de referencia</option><option value="energization">Energización e inrush</option><option value="resonance">Resonancia / interacción de impedancia</option><option value="dispatch">Despacho y reserva energética</option></select></div>
+      <div class="field"><label for="model-phase">Etapa</label><select id="model-phase"><option value="design">Diseño</option><option value="connection">Conexión</option><option value="commissioning">Commissioning</option><option value="operation">Operación / cambio</option></select></div>
+      <div class="field"><label for="model-scr"><span>Fortaleza de red</span><output id="model-scr-value" for="model-scr">5,0 SCR</output></label><input id="model-scr" type="range" min="1" max="12" step="0.5" value="5"></div>
+    </div></section>
+
+    <section class="metric-row" aria-label="Resultado del selector"><div class="metric"><span class="metric-label">Modelo mínimo</span><strong class="metric-value" id="minimum-model">EMT</strong><span class="metric-context" id="minimum-model-detail">—</span></div><div class="metric"><span class="metric-label">Escala dominante</span><strong class="metric-value" id="time-scale">—</strong><span class="metric-context" id="time-scale-detail">—</span></div><div class="metric"><span class="metric-label">Dato que falta</span><strong class="metric-value" id="required-data">—</strong><span class="metric-context">propiedad OEM/proyecto <span class="evidence-tag">P</span></span></div></section>
+
+    <figure class="lab-stage" data-model-class="conceptual" data-evidence-type="E" aria-labelledby="model-caption"><div class="stage-heading"><div><p class="module-kicker">Mapa de aplicabilidad</p><h2>La fidelidad debe seguir al fenómeno</h2></div><span class="stage-status" id="model-status">Selecciona un fenómeno</span></div>
+      <div class="model-map">
+        <div class="model-scale" aria-label="Escalas temporales"><span id="scale-subcycle"><strong>µs–ms</strong><small>conmutación, limitadores, armónicos</small></span><span id="scale-cycles"><strong>ms–s</strong><small>FRT, PLL, inrush, transición</small></span><span id="scale-seconds"><strong>s–h</strong><small>droop, reserva, SOC, despacho</small></span></div>
+        <div class="model-lanes" id="model-lanes">
+          <div class="model-lane" data-model="rms"><strong>RMS</strong><div class="model-bar"><i></i></div><small>fásor / segundos</small></div>
+          <div class="model-lane" data-model="emt"><strong>EMT</strong><div class="model-bar"><i></i></div><small>formas de onda / subciclo</small></div>
+          <div class="model-lane" data-model="small-signal"><strong>Small-signal</strong><div class="model-bar"><i></i></div><small>modos y márgenes</small></div>
+          <div class="model-lane" data-model="impedance"><strong>Impedancia</strong><div class="model-bar"><i></i></div><small>resonancia / interacción</small></div>
+        </div>
+      </div>
+      <div class="lab-figure"><svg id="model-svg" viewBox="0 0 900 250" role="img" aria-labelledby="model-title model-desc"><title id="model-title">Comparación conceptual de señal RMS y EMT</title><desc id="model-desc">La respuesta EMT conserva el transitorio rápido, mientras que RMS representa una envolvente lenta.</desc><line class="axis" x1="56" y1="195" x2="870" y2="195"></line><line class="axis" x1="56" y1="38" x2="56" y2="195"></line><text class="axis-label" x="56" y="220">0</text><text class="axis-label" x="815" y="220">tiempo</text><path id="emt-path" class="series-phase" d=""></path><path id="rms-path" class="series-frequency" d=""></path><line id="event-line" class="event-line" x1="250" x2="250" y1="38" y2="195"></line><text id="event-label" class="plot-label" x="258" y="54">evento</text></svg></div>
+      <figcaption id="model-caption" class="lab-readout" aria-live="polite"><p id="model-plain"><strong>En simple:</strong> elige un fenómeno para revelar qué simplificación deja de ver lo importante.</p><p class="technical-reading" id="model-technical"><strong>Regla:</strong> una respuesta de RMS puede ser adecuada para energía lenta y omitir el mecanismo que decide una falla subciclo.</p></figcaption>
+    </figure>
+
+    <details><summary>Contrato del modelo y validación</summary><p><span class="evidence-tag">E</span> Esta página clasifica aplicabilidad; no ejecuta un modelo RMS ni EMT validado. Antes de usar resultados para diseño se deben fijar versión de firmware, parámetros de control, límites de corriente, prioridad P/Q, FRT, red equivalente, transformadores, cargas y paso de integración.</p><p>La cadena de evidencia es: requisito → modelo/versiones → caso inicializado → estímulo → medición/registro → criterio de comparación → desviación aceptada o brecha <span class="evidence-tag">P</span>.</p></details>
+    <details><summary>Fuentes y límites</summary><ul><li><span class="evidence-tag">R</span> <a href="../../Markdown/05_Normativa_y_Verificacion_GFM_GFL/2024_AEMO_GFM_Voluntary_Simulation_Test_Framework.md">AEMO 2024 — simulation test framework</a>.</li><li><span class="evidence-tag">R</span> <a href="../../Markdown/04_Ejemplos_Internacionales_Casos_Reales/2)%20analysis_and_modelling_of_dalrymple_bess_performance_december_2023_events.md">Dalrymple — contraste PSCAD y mediciones de alta resolución</a>.</li><li><span class="evidence-tag">P</span> Los parámetros internos OEM y la correlación contra registros de proyecto no se infieren desde esta visualización.</li></ul></details>
+    <nav class="page-nav" aria-label="Navegación entre módulos"><a class="btn" href="black-start-restauracion.html">← Black start</a><a class="btn btn-primary" href="ems-ot-ciberseguridad.html">EMS, OT y ciberseguridad →</a></nav>
+  </main><script src="shared.js"></script><script src="modelos.js"></script>
+</body></html>
